@@ -1,3 +1,6 @@
+## 3.0.0-alpha249
+- Widget text is bold with a darker, tighter shadow.
+
 ## 3.0.0-alpha248
 - Widget text has a dark shadow, so it reads on busy wallpapers without a background.
 
