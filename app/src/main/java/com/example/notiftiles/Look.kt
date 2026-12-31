@@ -321,7 +321,7 @@ object Look {
             val t = if (runs.size < 2) 0.5f else n * (stops.size - 1f) / (runs.size - 1)
             val k = t.toInt().coerceAtMost(stops.size - 2)
             val colour = android.animation.ArgbEvaluator().evaluate(t - k, stops[k], stops[k + 1]) as Int
-            s.setSpan(android.text.style.ForegroundColorSpan(colour), r.first, r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            s.setSpan(android.text.style.ForegroundColorSpan(bright(colour)), r.first, r.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return s
     }
@@ -335,6 +335,13 @@ object Look {
     }
 
     /** Widget text with font + size. */
+    /** Widget text: mid and light colours move toward cream so they read on a busy wallpaper. Dark ink stays. */
+    fun bright(c: Int): Int {
+        if (c == 0 || android.graphics.Color.luminance(c or 0xFF000000.toInt()) < 0.15f) return c
+        fun up(shift: Int, to: Int): Int { val v = (c ushr shift) and 0xFF; return (v + (to - v) * 45 / 100) shl shift }
+        return (c and 0xFF000000.toInt()) or up(16, 0xFF) or up(8, 0xF4) or up(0, 0xE0)
+    }
+
     fun setText(rv: RemoteViews, ctx: Context, id: Int, text: String, baseSp: Float, designedBold: Boolean) {
         rv.setTextViewText(id, span(ctx, caseOf(ctx, text), designedBold))
         rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, baseSp * scale(ctx))

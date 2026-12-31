@@ -14,6 +14,8 @@ import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 
+private fun RemoteViews.ink(id: Int, color: Int) = setTextColor(id, Look.bright(color))
+
 class TilesWidget : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -1477,7 +1479,7 @@ class TilesWidget : AppWidgetProvider() {
                     }
                     else -> rv.setTextViewText(id, Look.coffee(ctx, Look.span(ctx, Weather.text(ctx) + tail, true)))
                 }
-                rv.setTextColor(id, WallpaperTheme.readable(ctx, if (whole != 0) whole else Prefs.partColor(ctx, k).let { if (it != 0) it else base }))
+                rv.ink(id, WallpaperTheme.readable(ctx, if (whole != 0) whole else Prefs.partColor(ctx, k).let { if (it != 0) it else base }))
             }
         }
 
@@ -1711,7 +1713,7 @@ class TilesWidget : AppWidgetProvider() {
             val freeW = if (freeNow(ctx)) com.example.notiftiles.v2.PrefsBridge.forWidget(ctx).item("music")?.w ?: 0f else 0f
             if (freeW <= 0f) rv.setViewLayoutWidth(R.id.wmusic, 190f * isc(ctx, "w_music") * wst(ctx, "w_music"), TypedValue.COMPLEX_UNIT_DIP)
             Look.setText(rv, ctx, R.id.wmusic_text, Music.line(ctx), 12f * k, false)
-            rv.setTextColor(R.id.wmusic_text, ink)
+            rv.ink(R.id.wmusic_text, ink)
             // The small icon of the app that is playing, before the song (not when nothing plays or it is switched off)
             val appBmp = if (now != null && Prefs.musicAppIcon(ctx)) Music.appIcon(ctx, now.pkg) else null
             if (appBmp != null) {
@@ -1724,12 +1726,12 @@ class TilesWidget : AppWidgetProvider() {
                 val label = Music.icon(ctx, name)
                 rv.setTextViewText(id, label)
                 rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, buttonSp(ctx, id, label))
-                rv.setTextColor(id, ink)
+                rv.ink(id, ink)
             }
             val playLabel = Music.icon(ctx, if (now?.playing == true) "pause" else "play")
             rv.setTextViewText(R.id.wmusic_play, playLabel)
             rv.setTextViewTextSize(R.id.wmusic_play, TypedValue.COMPLEX_UNIT_SP, buttonSp(ctx, R.id.wmusic_play, playLabel))
-            rv.setTextColor(R.id.wmusic_play, ink)
+            rv.ink(R.id.wmusic_play, ink)
             val fl = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             fun send(code: Int, cmd: String) = PendingIntent.getBroadcast(ctx, 210 + code,
                 Intent(ctx, TilesWidget::class.java).setAction(Music.ACTION).putExtra("cmd", cmd), fl)
@@ -1737,7 +1739,7 @@ class TilesWidget : AppWidgetProvider() {
             rv.setOnClickPendingIntent(R.id.wmusic_play, send(1, "play"))
             rv.setOnClickPendingIntent(R.id.wmusic_next, send(2, "next"))
             rv.setOnClickPendingIntent(R.id.wmusic_text, send(3, "open"))
-            rv.setTextColor(R.id.wmusic_close, ink)
+            rv.ink(R.id.wmusic_close, ink)
             rv.setOnClickPendingIntent(R.id.wmusic_close, send(5, "close"))
             // The search icon is hidden unless switched on (Arrange & resize > Music tile)
             val sIcon = Prefs.musicSearchIcon(ctx)
@@ -1815,13 +1817,13 @@ class TilesWidget : AppWidgetProvider() {
             val noMsg = Feed.items(ctx).isEmpty() // the icons can be different while the inbox is empty
             txt(rv, ctx, R.id.hdr_title, titleText(ctx, noMsg), 16f * hsc * isc(ctx, "w_title") * psc(ctx, "title"), true)
             hideWord(rv, ctx, "title", R.id.hdr_title)
-            rv.setTextColor(R.id.hdr_title, WallpaperTheme.readable(ctx, Prefs.partColor(ctx, "title").let { if (it != 0) it else main }))
+            rv.ink(R.id.hdr_title, WallpaperTheme.readable(ctx, Prefs.partColor(ctx, "title").let { if (it != 0) it else main }))
             txt(rv, ctx, R.id.wnote, Look.noteLabel(ctx, noMsg), 13f * hsc * isc(ctx, "w_note") * psc(ctx, "note"), true)
             txt(rv, ctx, R.id.wclear, clearText(ctx, Prefs.emojiFor(ctx, "clear", noMsg)), 13f * hsc * isc(ctx, "w_clear") * psc(ctx, "clear"), false)
             Placed.addClear(R.id.wclear)
             hideWord(rv, ctx, "clear", R.id.wclear)
             val ic = Prefs.iconColor(ctx)
-            rv.setTextColor(R.id.wclear, Prefs.partColor(ctx, "clear").let { if (it != 0) it else if (ic != 0) ic else iconSub(ctx, sub) })
+            rv.ink(R.id.wclear, Prefs.partColor(ctx, "clear").let { if (it != 0) it else if (ic != 0) ic else iconSub(ctx, sub) })
             rv.setInt(R.id.wset, "setColorFilter", Prefs.partColor(ctx, "gear").let { if (it != 0) it else if (ic != 0) ic else iconSub(ctx, sub) })
             val gs = Prefs.gearSize(ctx).toFloat() * hsc * isc(ctx, "w_gear")
             rv.setViewLayoutWidth(R.id.wset, gs + 6f, TypedValue.COMPLEX_UNIT_DIP)
@@ -1832,7 +1834,7 @@ class TilesWidget : AppWidgetProvider() {
                 R.id.empty_txt,
                 if (Prefs.showEmptyText(ctx) || Extras.quietText(ctx) != null) android.view.View.VISIBLE else android.view.View.GONE
             )
-            rv.setTextColor(R.id.empty_txt, Prefs.partColor(ctx, "empty").let { if (it != 0) it else sub })
+            rv.ink(R.id.empty_txt, Prefs.partColor(ctx, "empty").let { if (it != 0) it else sub })
             // Once the icon has been moved with Move it is drawn at its own place (the free copy) and not in the message area
             val refreshMoved = freeNow(ctx) && (Prefs.freePos(ctx).isNotEmpty() || com.example.notiftiles.v2.PrefsBridge.forWidget(ctx).item("refresh") != null)
             rv.setViewVisibility(R.id.wrefresh, if (Prefs.refreshShow(ctx) && !refreshMoved) android.view.View.VISIBLE else android.view.View.GONE)
@@ -1840,7 +1842,7 @@ class TilesWidget : AppWidgetProvider() {
             rv.setInt(R.id.empty, "setGravity", if (Prefs.refreshTop(ctx)) (android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL) else android.view.Gravity.CENTER)
             val rc = Prefs.partColor(ctx, "refresh").let { if (it != 0) it else if (ic != 0) ic else Feed.alpha(sub, 0x99) }
             for (rid in REFRESH_IDS) rv.setInt(rid, "setColorFilter", rc)
-            for (uid in UPDATED_IDS) rv.setTextColor(uid, Prefs.partColor(ctx, "updated").let { if (it != 0) it else Feed.alpha(sub, 0x99) })
+            for (uid in UPDATED_IDS) rv.ink(uid, Prefs.partColor(ctx, "updated").let { if (it != 0) it else Feed.alpha(sub, 0x99) })
             val rs = Prefs.refreshSize(ctx).toFloat() * isc(ctx, "w_refresh")
             for (rid in REFRESH_IDS) {
                 rv.setViewLayoutWidth(rid, rs + 12f, TypedValue.COMPLEX_UNIT_DIP)
@@ -1863,7 +1865,7 @@ class TilesWidget : AppWidgetProvider() {
                 for ((id, ik) in listOf(W_CLOCK[slot] to "w_clock", W_WEATHER[slot] to "w_weather", W_DATE[slot] to "w_date")) {
                     rv.setColorStateList(id, "setBackgroundTintList", circleTint)
                     rv.setInt(id, "setBackgroundResource", shapeRes)
-                    rv.setTextColor(id, circleText)
+                    rv.ink(id, circleText)
                     // alpha201: the weather is never narrower than its temperature, or the degree sign wraps to its own line
                     val least = if (ik != "w_weather") 0f else 13f * isc(ctx, ik) * psc(ctx, "weather") * Look.scale(ctx) * ctx.resources.configuration.fontScale * 5f
                     rv.setViewLayoutWidth(id, maxOf(topSize * isc(ctx, ik) * wst(ctx, ik), least), TypedValue.COMPLEX_UNIT_DIP)
@@ -1871,7 +1873,7 @@ class TilesWidget : AppWidgetProvider() {
                 }
                 for ((k, ids) in listOf("clock" to W_CLOCK, "weather" to W_WEATHER, "date" to W_DATE)) {
                     val pc = Prefs.partColor(ctx, k)
-                    if (pc != 0) rv.setTextColor(ids[slot], pc)
+                    if (pc != 0) rv.ink(ids[slot], pc)
                 }
                 // clears the beans an earlier version put under these
                 for (tid in listOf(W_CLOCK[slot], W_WEATHER[slot], W_DATE[slot]) + MC_ID.values) rv.setTextViewCompoundDrawables(tid, 0, 0, 0, 0)
@@ -1987,7 +1989,7 @@ class TilesWidget : AppWidgetProvider() {
             for (w in W_WW) txt(rv, ctx, w, whereText, 12f * bs(ctx, "top") * isc(ctx, "w_where") * psc(ctx, "where"), false)
             val wc = Prefs.partColor(ctx, "where")
             val whereColor = if (navigating) 0xFFE53935.toInt() else if (wc != 0) wc else circleSub
-            for (w in W_WW) rv.setTextColor(w, whereColor)
+            for (w in W_WW) rv.ink(w, whereColor)
             if (!navigating) for (w in W_WW) rv.setTextViewText(w, Look.coffee(ctx, Look.span(ctx, Look.caseOf(ctx, whereText), false)))
 
             // ---- Fast-dial circles
@@ -2012,14 +2014,14 @@ class TilesWidget : AppWidgetProvider() {
                 val letterC = Prefs.partColor(ctx, "dialletter")
                 val fgc = if (ownText != 0) ownText else if (letterC != 0) letterC else autoFg
                 txt(rv, ctx, DIAL_CIRCLE[i], initial, 18f * isc(ctx, "d$i") * psc(ctx, "dialletter"), true)
-                rv.setTextColor(DIAL_CIRCLE[i], if (ownText == 0 && has && ThemeSkin.of(ctx) != null) ThemeArt.shade(ctx, i) else fgc)
+                rv.ink(DIAL_CIRCLE[i], if (ownText == 0 && has && ThemeSkin.of(ctx) != null) ThemeArt.shade(ctx, i) else fgc)
                 rv.setColorStateList(DIAL_CIRCLE[i], "setBackgroundTintList", ColorStateList.valueOf(bgc))
                 rv.setInt(DIAL_CIRCLE[i], "setBackgroundResource", shapeRes)
                 rv.setViewLayoutWidth(DIAL_CIRCLE[i], dsize * isc(ctx, "d$i") * wst(ctx, "d$i"), TypedValue.COMPLEX_UNIT_DIP)
                 rv.setViewLayoutHeight(DIAL_CIRCLE[i], dsize * isc(ctx, "d$i") * hst(ctx, "d$i"), TypedValue.COMPLEX_UNIT_DIP)
                 txt(rv, ctx, DIAL_NAME[i], if (has) label else "Add", 10f * psc(ctx, "dialnames"), false)
                 val dn = Prefs.partColor(ctx, "dialnames")
-                rv.setTextColor(DIAL_NAME[i], if (ownText != 0) ownText else if (dn != 0) dn else sub)
+                rv.ink(DIAL_NAME[i], if (ownText != 0) ownText else if (dn != 0) dn else sub)
                 rv.setViewVisibility(DIAL_NAME[i], if (showNames) View.VISIBLE else View.GONE)
                 val hideAdd = !has && !Prefs.dialAdd(ctx)
                 if (!free) rv.setViewVisibility(DIAL_BOX[i], if (hideAdd) View.GONE else View.VISIBLE)
@@ -2083,7 +2085,7 @@ class TilesWidget : AppWidgetProvider() {
                     val isPic = own != null || (q?.type == "pic" && picEmoji.isEmpty())
                     val initial = if (q == null) "+" else if (icon != null) "" else q.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "•"
                     txt(rv, ctx, Q_CIRCLE[i], initial, 18f * isc(ctx, "q$i") * psc(ctx, "quickletter"), true)
-                    rv.setTextColor(Q_CIRCLE[i], fgc)
+                    rv.ink(Q_CIRCLE[i], fgc)
                     // "No background" for this shortcut: the shape stays in place (same size, same tap area) but is see-through
                     rv.setColorStateList(Q_CIRCLE[i], "setBackgroundTintList", ColorStateList.valueOf(if (has && Prefs.quickNoBg(ctx, i)) 0 else bgc))
                     rv.setInt(Q_CIRCLE[i], "setBackgroundResource", Prefs.quickShape(ctx, i).let { if (has && it >= 0) Look.shapeResFor(it) else shapeRes })
@@ -2101,7 +2103,7 @@ class TilesWidget : AppWidgetProvider() {
                     txt(rv, ctx, Q_NAME[i], q?.name ?: "Add", 10f * psc(ctx, "quicknames"), false)
                     // Its own colour; not set = the same colour as the fast-dial names, as before
                     val dn = Prefs.partColor(ctx, "quicknames").let { if (it != 0) it else Prefs.partColor(ctx, "dialnames") }
-                    rv.setTextColor(Q_NAME[i], if (dn != 0) dn else sub)
+                    rv.ink(Q_NAME[i], if (dn != 0) dn else sub)
                     rv.setViewVisibility(Q_NAME[i], if (showNames && !(q != null && Prefs.quickNoName(ctx, i))) View.VISIBLE else View.GONE)
                 }
             }
@@ -2143,7 +2145,7 @@ class TilesWidget : AppWidgetProvider() {
             rv.setViewVisibility(R.id.wedit, if ("w_edit" in xs0) View.GONE else if (Prefs.editBtn(ctx)) View.VISIBLE else View.GONE)
             rv.setTextViewText(R.id.wedit, Prefs.emojiOf(ctx, "edit").ifEmpty { "✎" })
             rv.setTextViewTextSize(R.id.wedit, TypedValue.COMPLEX_UNIT_SP, 16f * bs(ctx, "head") * isc(ctx, "w_edit"))
-            rv.setTextColor(R.id.wedit, Prefs.partColor(ctx, "edit").let { if (it != 0) it else if (Prefs.iconColor(ctx) != 0) Prefs.iconColor(ctx) else iconSub(ctx, sub) })
+            rv.ink(R.id.wedit, Prefs.partColor(ctx, "edit").let { if (it != 0) it else if (Prefs.iconColor(ctx) != 0) Prefs.iconColor(ctx) else iconSub(ctx, sub) })
             rv.setOnClickPendingIntent(
                 R.id.wedit,
                 PendingIntent.getActivity(ctx, 70, Intent(ctx, EditMenuActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -2160,9 +2162,9 @@ class TilesWidget : AppWidgetProvider() {
                 val pc = Prefs.partColor(ctx, "pages").let { if (it != 0) it else Prefs.accent(ctx) }
                 val pn = Arrange.pageName(ctx, "w")
                 txt(rv, ctx, R.id.wpage, (if (pn != null) "$pn  " else "") + "${now + 1}/$n", 12f * psc(ctx, "pages"), false)
-                rv.setTextColor(R.id.wpage, pc)
-                rv.setTextColor(R.id.wprev, pc)
-                rv.setTextColor(R.id.wnext, pc)
+                rv.ink(R.id.wpage, pc)
+                rv.ink(R.id.wprev, pc)
+                rv.ink(R.id.wnext, pc)
             }
 
             // ---- 3D icons
@@ -2307,7 +2309,7 @@ class TilesWidget : AppWidgetProvider() {
         /** The clock, the weather or the date inside the second shape: same text, colour, size and tap as the standalone ones. */
         private fun setExtraTop(rv: RemoteViews, ctx: Context, k: String, id: Int, sh: Int) {
             val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            rv.setTextColor(id, Prefs.partColor(ctx, k).let { if (it != 0) (if (Prefs.shapeNoBg(ctx, sh) || Prefs.shapeAlpha(ctx, sh) < 35) WallpaperTheme.readable(ctx, it) else it) else shapeText(ctx, sh) })
+            rv.ink(id, Prefs.partColor(ctx, k).let { if (it != 0) (if (Prefs.shapeNoBg(ctx, sh) || Prefs.shapeAlpha(ctx, sh) < 35) WallpaperTheme.readable(ctx, it) else it) else shapeText(ctx, sh) })
             val sp = (if (k == "clock") 14f else if (k == "date") 12f else 13f) * Look.scale(ctx) * isc(ctx, "w_$k") * psc(ctx, k) * shapeK(ctx, sh)
             rv.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp)
             when (k) {
@@ -2341,7 +2343,7 @@ class TilesWidget : AppWidgetProvider() {
                 k == "w_title" -> {
                     txt(rv, ctx, id, titleText(ctx, noMsg), 16f * hsc * isc(ctx, "w_title") * psc(ctx, "title") * shapeK(ctx, sh), true)
                     hideWord(rv, ctx, "title", id)
-                    rv.setTextColor(id, Prefs.partColor(ctx, "title").let { if (it != 0) it else fallback })
+                    rv.ink(id, Prefs.partColor(ctx, "title").let { if (it != 0) it else fallback })
                     val open = Intent(ctx, PanelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     rv.setOnClickPendingIntent(id, PendingIntent.getActivity(ctx, 0, open, flags))
                 }
@@ -2352,7 +2354,7 @@ class TilesWidget : AppWidgetProvider() {
                     rv.setFloat(id, "setAlpha", if (zero) 0.35f else 1f)
                     rv.setViewVisibility(id, if (Feed.items(ctx).isNotEmpty() || ignoreHideEmpty || keepBell(ctx)) View.VISIBLE else View.GONE)
                     if (id == R.id.wmx_count) setBellIn(rv, ctx, R.id.mx_cbell_box, R.id.mx_cbell_icon, R.id.mx_cbell_count)
-                    rv.setTextColor(id, Prefs.partColor(ctx, "count").let { if (it != 0) it else 0xFFFFFFFF.toInt() })
+                    rv.ink(id, Prefs.partColor(ctx, "count").let { if (it != 0) it else 0xFFFFFFFF.toInt() })
                     rv.setInt(id, "setBackgroundResource", 0) // a plain number, no circle
                     val open = Intent(ctx, PanelActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     rv.setOnClickPendingIntent(id, PendingIntent.getActivity(ctx, 0, open, flags))
@@ -2360,7 +2362,7 @@ class TilesWidget : AppWidgetProvider() {
                 k == "w_clear" -> {
                     txt(rv, ctx, id, clearText(ctx, Prefs.emojiFor(ctx, "clear", noMsg)), 13f * isc(ctx, "w_clear") * psc(ctx, "clear") * shapeK(ctx, sh), false)
                     hideWord(rv, ctx, "clear", id)
-                    rv.setTextColor(id, Prefs.partColor(ctx, "clear").let { if (it != 0) it else fallback })
+                    rv.ink(id, Prefs.partColor(ctx, "clear").let { if (it != 0) it else fallback })
                     val clear = Intent(ctx, TilesWidget::class.java).setAction(ACTION_CLEAR)
                     rv.setOnClickPendingIntent(id, PendingIntent.getBroadcast(ctx, 3, clear, flags))
                 }
@@ -2383,7 +2385,7 @@ class TilesWidget : AppWidgetProvider() {
                     val fgc = if (ownText != 0) ownText else if (letterC != 0) letterC else autoFg
                     val initial = if (name.isNotBlank()) name.trim().first().uppercaseChar().toString() else if (has) "☎" else "+"
                     txt(rv, ctx, id, initial, 18f * isc(ctx, k) * psc(ctx, "dialletter") * shapeK(ctx, sh), true)
-                    rv.setTextColor(id, if (ownText == 0 && has && ThemeSkin.of(ctx) != null) ThemeArt.shade(ctx, i) else fgc)
+                    rv.ink(id, if (ownText == 0 && has && ThemeSkin.of(ctx) != null) ThemeArt.shade(ctx, i) else fgc)
                     rv.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(bgc))
                     rv.setInt(id, "setBackgroundResource", Look.shapeRes(ctx))
                     val dsize = Prefs.dialSize(ctx).toFloat() * bs(ctx, "dial")
@@ -2402,7 +2404,7 @@ class TilesWidget : AppWidgetProvider() {
             txt(rv, ctx, R.id.wmx_wtext, whereText, 12f * bs(ctx, "top") * isc(ctx, "w_where") * psc(ctx, "where") * shapeK(ctx, sh), false)
             val wc = Prefs.partColor(ctx, "where")
             val whereColor = if (navigating) 0xFFE53935.toInt() else if (wc != 0) wc else ctx.getColor(R.color.nt_sub)
-            rv.setTextColor(R.id.wmx_wtext, whereColor)
+            rv.ink(R.id.wmx_wtext, whereColor)
             if (!navigating) rv.setTextViewText(R.id.wmx_wtext, Look.coffee(ctx, Look.span(ctx, Look.caseOf(ctx, whereText), false)))
             if (Prefs.whereGap(ctx) >= 0) rv.setViewLayoutMargin(R.id.wmx_wtext, RemoteViews.MARGIN_START, Prefs.whereGap(ctx).toFloat(), TypedValue.COMPLEX_UNIT_DIP)
             val bmp = pinBitmap(ctx)
@@ -2586,7 +2588,7 @@ class TilesWidget : AppWidgetProvider() {
             // Free placement: each fast-dial circle is placed on its own (the moved ones), so the original row is not drawn too
             rv.setViewVisibility(R.id.dialwrap, if (Prefs.show(ctx, "dial") && !freeNow(ctx)) View.VISIBLE else View.GONE)
             val accent = Prefs.accent(ctx)
-            rv.setTextColor(R.id.wnote, Prefs.partColor(ctx, "note").let { if (it != 0) it else accent })
+            rv.ink(R.id.wnote, Prefs.partColor(ctx, "note").let { if (it != 0) it else accent })
             val recNow = Recorder.recording(ctx)
             rv.setImageViewResource(R.id.wmic, if (recNow) R.drawable.ic_stop else R.drawable.ic_mic)
             rv.setInt(R.id.wmic, "setColorFilter", if (recNow) 0xFFE53935.toInt() else Prefs.partColor(ctx, "mic").let { if (it != 0) it else if (Prefs.iconColor(ctx) != 0) Prefs.iconColor(ctx) else accent })
@@ -2613,7 +2615,7 @@ class TilesWidget : AppWidgetProvider() {
             val countK = isc(ctx, "w_count") * ctx.resources.configuration.fontScale
             rv.setViewLayoutWidth(R.id.count, (24f + 8f * (n.toString().length - 1)) * countK, TypedValue.COMPLEX_UNIT_DIP)
             rv.setViewLayoutHeight(R.id.count, 22f * countK, TypedValue.COMPLEX_UNIT_DIP)
-            rv.setTextColor(R.id.count, Prefs.partColor(ctx, "count").let { if (it != 0) it else 0xFFFFFFFF.toInt() })
+            rv.ink(R.id.count, Prefs.partColor(ctx, "count").let { if (it != 0) it else 0xFFFFFFFF.toInt() })
             val countShown = (n > 0 || ignoreHideEmpty) && Prefs.showItem(ctx, "w_count") && "w_count" !in mergedExtras(ctx)
             rv.setViewVisibility(R.id.count, if (countShown) View.VISIBLE else View.GONE)
             // alpha193: the bell is part of the count, so it is always beside it
@@ -2655,7 +2657,7 @@ class TilesWidget : AppWidgetProvider() {
             val k = isc(ctx, "w_bell") * (if (inCount) isc(ctx, "w_count") else 1f)
             txt(rv, ctx, text, waiting.toString(), 9f * k, true)
             rv.setColorStateList(text, "setBackgroundTintList", ColorStateList.valueOf(bellColour(ctx)))
-            rv.setTextColor(text, Look.contrast(bellColour(ctx)))
+            rv.ink(text, Look.contrast(bellColour(ctx)))
             rv.setViewVisibility(text, View.VISIBLE)
             Alive.glyph(ctx, R.drawable.ic_bell, bellColour(ctx), (if (icon == R.id.cbell_icon || icon == R.id.mx_cbell_icon) 16f else 22f) * k)?.let { rv.setImageViewBitmap(icon, it) }
             rv.setViewVisibility(icon, View.VISIBLE)
@@ -2829,7 +2831,7 @@ class TilesFactory(private val ctx: Context) : RemoteViewsService.RemoteViewsFac
         // Icon only (the word is kept for screen readers as the button's description)
         rv.setTextViewText(R.id.clearfooter, "\uD83E\uDDF9")
         rv.setContentDescription(R.id.clearfooter, if (Prefs.clearMode(ctx) == 1) "Read all" else "Clear all")
-        rv.setTextColor(R.id.clearfooter, if (chosen != 0) Look.contrast(chosen) else ctx.getColor(R.color.nt_text))
+        rv.ink(R.id.clearfooter, if (chosen != 0) Look.contrast(chosen) else ctx.getColor(R.color.nt_text))
         return rv
     }
 
@@ -2865,11 +2867,11 @@ class TilesFactory(private val ctx: Context) : RemoteViewsService.RemoteViewsFac
         val rv = RemoteViews(ctx.packageName, R.layout.widget_tile)
         rv.setColorStateList(R.id.tile_root, "setBackgroundTintList", ColorStateList.valueOf(bg))
         Look.setText(rv, ctx, R.id.appname, Feed.label(ctx, pkg), 11f * Prefs.partSize(ctx, "tapp") / 100f, false)
-        rv.setTextColor(R.id.appname, Prefs.partColor(ctx, "tapp").let { if (it != 0) it else Feed.alpha(fg, 0xCC) })
+        rv.ink(R.id.appname, Prefs.partColor(ctx, "tapp").let { if (it != 0) it else Feed.alpha(fg, 0xCC) })
         Look.setText(rv, ctx, R.id.title, "Shortcut", 13f * Prefs.partSize(ctx, "ttitle") / 100f, true)
-        rv.setTextColor(R.id.title, Prefs.partColor(ctx, "ttitle").let { if (it != 0) it else fg })
+        rv.ink(R.id.title, Prefs.partColor(ctx, "ttitle").let { if (it != 0) it else fg })
         Look.setText(rv, ctx, R.id.text, "Tap to open", 12f * Prefs.partSize(ctx, "ttext") / 100f, false)
-        rv.setTextColor(R.id.text, Prefs.partColor(ctx, "ttext").let { if (it != 0) it else Feed.alpha(fg, 0xDD) })
+        rv.ink(R.id.text, Prefs.partColor(ctx, "ttext").let { if (it != 0) it else Feed.alpha(fg, 0xDD) })
         rv.setViewVisibility(R.id.cnt, View.GONE)
         rv.setViewVisibility(R.id.appname, if (Prefs.showItem(ctx, "t_app")) View.VISIBLE else View.INVISIBLE)
         rv.setViewVisibility(R.id.title, if (Prefs.showItem(ctx, "t_title")) View.VISIBLE else View.GONE)
@@ -2884,7 +2886,7 @@ class TilesFactory(private val ctx: Context) : RemoteViewsService.RemoteViewsFac
         val rv = RemoteViews(ctx.packageName, R.layout.widget_tile_row)
         rv.setColorStateList(R.id.tile_root, "setBackgroundTintList", ColorStateList.valueOf(bg))
         Look.setText(rv, ctx, R.id.appname, Feed.label(ctx, sbn.packageName), 11f * Prefs.partSize(ctx, "tapp") / 100f, false)
-        rv.setTextColor(R.id.appname, Prefs.partColor(ctx, "tapp").let { if (it != 0) it else Feed.alpha(fg, 0xCC) })
+        rv.ink(R.id.appname, Prefs.partColor(ctx, "tapp").let { if (it != 0) it else Feed.alpha(fg, 0xCC) })
         // The newest words of the tile. One tile per chat: its lines run oldest to newest, so the newest is the last (the compact row used to
         // show the oldest of the recent lines). One tile per app: the lines are newest chat first, so the first. A time stamp "[10:30] " in
         // front and a sender name that is already the title are cut, so the row does not say "Mum: [10:30] Mum: hello".
@@ -2894,9 +2896,9 @@ class TilesFactory(private val ctx: Context) : RemoteViewsService.RemoteViewsFac
         if (!grouped && tile.title.isNotBlank() && msg.startsWith(tile.title + ":")) msg = msg.removePrefix(tile.title + ":").trim()
         val line = if (grouped) msg else listOf(tile.title, msg).filter { it.isNotBlank() }.joinToString(": ")
         Look.setText(rv, ctx, R.id.title, line.ifBlank { tile.title }, 12f * Prefs.partSize(ctx, "ttitle") / 100f, false)
-        rv.setTextColor(R.id.title, Prefs.partColor(ctx, "ttitle").let { if (it != 0) it else fg })
+        rv.ink(R.id.title, Prefs.partColor(ctx, "ttitle").let { if (it != 0) it else fg })
         Look.setText(rv, ctx, R.id.cnt, tile.count.toString(), 11f, true)
-        rv.setTextColor(R.id.cnt, bg)
+        rv.ink(R.id.cnt, bg)
         rv.setColorStateList(R.id.cnt, "setBackgroundTintList", ColorStateList.valueOf(fg))
         rv.setViewVisibility(R.id.appname, if (Prefs.showItem(ctx, "t_app")) View.VISIBLE else View.GONE)
         rv.setViewVisibility(R.id.cnt, if (Prefs.showItem(ctx, "t_cnt")) View.VISIBLE else View.GONE)
@@ -2904,7 +2906,7 @@ class TilesFactory(private val ctx: Context) : RemoteViewsService.RemoteViewsFac
         // A reply button on the row (only when this chat can be replied to): opens the panel on this chat with the Reply box ready
         val canReply = sbn.notification.actions?.any { a -> a.actionIntent != null && a.remoteInputs?.any { it.allowFreeFormInput } == true } == true
         rv.setViewVisibility(R.id.reply, if (canReply) View.VISIBLE else View.GONE)
-        rv.setTextColor(R.id.reply, fg)
+        rv.ink(R.id.reply, fg)
         rv.setOnClickFillInIntent(R.id.reply, Intent().putExtra("key", sbn.key).putExtra("reply", true))
         return rv
     }
@@ -2964,14 +2966,14 @@ class TilesFactory(private val ctx: Context) : RemoteViewsService.RemoteViewsFac
         val header = if (listLook && joined && !isFirst) time
             else Feed.label(ctx, pkg) + (if (time.isEmpty()) "" else " · $time")
         Look.setText(rv, ctx, R.id.appname, header, 11f * Prefs.partSize(ctx, "tapp") / 100f, false)
-        rv.setTextColor(R.id.appname, Prefs.partColor(ctx, "tapp").let { if (it != 0) it else if (listLook) mix(fg, appColor, 0.65f) else Feed.alpha(fg, 0xCC) })
+        rv.ink(R.id.appname, Prefs.partColor(ctx, "tapp").let { if (it != 0) it else if (listLook) mix(fg, appColor, 0.65f) else Feed.alpha(fg, 0xCC) })
         Look.setText(rv, ctx, R.id.cnt, tile.count.toString(), 11f, true)
-        rv.setTextColor(R.id.cnt, bg)
+        rv.ink(R.id.cnt, bg)
         rv.setColorStateList(R.id.cnt, "setBackgroundTintList", ColorStateList.valueOf(fg))
         Look.setText(rv, ctx, R.id.title, tile.title, 13f * Prefs.partSize(ctx, "ttitle") / 100f, true)
-        rv.setTextColor(R.id.title, Prefs.partColor(ctx, "ttitle").let { if (it != 0) it else fg })
+        rv.ink(R.id.title, Prefs.partColor(ctx, "ttitle").let { if (it != 0) it else fg })
         Look.setText(rv, ctx, R.id.text, if (listLook) newestLines(tile) else tile.text, 12f * Prefs.partSize(ctx, "ttext") / 100f, false)
-        rv.setTextColor(R.id.text, Prefs.partColor(ctx, "ttext").let { if (it != 0) it else Feed.alpha(fg, 0xDD) })
+        rv.ink(R.id.text, Prefs.partColor(ctx, "ttext").let { if (it != 0) it else Feed.alpha(fg, 0xDD) })
 
         // Show / hide the parts of a tile
         val showApp = Prefs.showItem(ctx, "t_app")
@@ -2987,7 +2989,7 @@ class TilesFactory(private val ctx: Context) : RemoteViewsService.RemoteViewsFac
             // A reply arrow on the row (only when this chat can be answered): opens the panel on this chat with the Reply box ready
             val cr = canReply(sbn)
             rv.setViewVisibility(R.id.reply, if (cr) View.VISIBLE else View.GONE)
-            rv.setTextColor(R.id.reply, fg)
+            rv.ink(R.id.reply, fg)
             rv.setOnClickFillInIntent(R.id.reply, Intent().putExtra("key", sbn.key).putExtra("reply", true))
         }
         return rv

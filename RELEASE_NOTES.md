@@ -1,3 +1,6 @@
+## 3.0.0-alpha250
+- Widget text colours are lighter, so they read on busy wallpapers.
+
 ## 3.0.0-alpha249
 - Widget text is bold with a darker, tighter shadow.
 
